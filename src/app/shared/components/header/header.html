@@ -1,0 +1,56 @@
+<header class="app-header">
+    <div class="header-container">
+        <div class="header-left">
+            <a routerLink="/dashboard" class="brand">
+                <span class="brand-icon">📋</span>
+                <span class="brand-text">Task<span>Craft</span></span>
+            </a>
+        </div>
+
+        <div class="header-center">
+            @if (isAuthenticated()) {
+            <nav class="nav-menu">
+                @for (item of navigationItems; track item.path) {
+                <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
+                    class="nav-link">
+                    <span class="nav-icon">{{ item.icon }}</span>
+                    {{ item.label }}
+                </a>
+                }
+
+                @if (isAdmin()) {
+                @for (item of adminItems; track item.path) {
+                <a [routerLink]="item.path" routerLinkActive="active" class="nav-link admin-link">
+                    <span class="nav-icon">{{ item.icon }}</span>
+                    {{ item.label }}
+                </a>
+                }
+                }
+            </nav>
+            }
+        </div>
+
+        <div class="header-right">
+            @if (isAuthenticated()) {
+            <div class="user-menu">
+                <div class="user-info">
+                    <span class="user-avatar">{{ userName() | slice:0:1 | uppercase }}</span>
+                    <span class="user-name">{{ userName() }}</span>
+                    @if (isAdmin()) {
+                    <span class="user-role admin">Admin</span>
+                    }
+                </div>
+                <button (click)="logout()" class="logout-btn" title="Logout">
+                    <span>🚪</span>
+                    <span class="logout-text">Logout</span>
+                </button>
+            </div>
+            } @else {
+            <div class="auth-links">
+                <a routerLink="/login" class="btn btn-outline">Login</a>
+                <a routerLink="/register" class="btn btn-primary">Register</a>
+            </div>
+            }
+        </div>
+    </div>
+</header>

@@ -1,0 +1,238 @@
+<!-- src/app/features/tasks/task-list/task-list.component.html -->
+<div class="task-container">
+  <header class="task-header">
+    <div class="header-left">
+      <h1>Tasks</h1>
+      <div class="task-stats">
+        <span class="stat total">Total: {{ taskCount() }}</span>
+        <span class="stat completed">✓ {{ completedCount() }}</span>
+        <span class="stat in-progress">⟳ {{ inProgressCount() }}</span>
+        <span class="stat pending">⌛ {{ pendingCount() }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      @if (isAdmin()) {
+        <a routerLink="/tasks/create" class="btn btn-primary">
+          <span>+</span> Create Task
+        </a>
+      }
+    </div>
+  </header>
+
+  <!-- Filters Section -->
+  <div class="task-filters card">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label for="statusFilter">Status</label>
+        <select 
+          id="statusFilter" 
+          (change)="applyFilter({ status: $any($event.target).value || undefined })"
+          [value]="currentFilter().status || ''"
+        >
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="priorityFilter">Priority</label>
+        <select 
+          id="priorityFilter" 
+          (change)="applyFilter({ priority: $any($event.target).value || undefined })"
+          [value]="currentFilter().priority || ''"
+        >
+          @for (option of priorityOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-group search-group">
+        <label for="searchInput">Search</label>
+        <div class="search-wrapper">
+          <input 
+            id="searchInput"
+            type="text" 
+            placeholder="Search tasks..." 
+            (input)="applyFilter({ searchTerm: $any($event.target).value || undefined })"
+            [value]="currentFilter().searchTerm || ''"
+          />
+          <span class="search-icon">🔍</span>
+        </div>
+      </div>
+
+      <button (click)="clearFilter()" class="btn btn-secondary clear-btn">
+        Clear Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Bulk Actions -->
+  @if (getSelectedCount() > 0) {
+    <div class="bulk-actions card">
+      <span>{{ getSelectedCount() }} tasks selected</span>
+      <div class="bulk-buttons">
+        <button (click)="bulkUpdateStatus('completed')" class="btn btn-success btn-sm">
+          Complete
+        </button>
+        <button (click)="bulkUpdateStatus('in-progress')" class="btn btn-info btn-sm">
+          In Progress
+        </button>
+        <button (click)="bulkUpdateStatus('pending')" class="btn btn-warning btn-sm">
+          Pending
+        </button>
+        @if (isAdmin()) {
+          <button (click)="bulkDeleteTasks()" class="btn btn-danger btn-sm">
+            Delete Selected
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Task List -->
+  <div class="task-list-wrapper">
+    @defer (when !isLoading()) {
+      @if (tasks().length > 0) {
+        <div class="table-responsive">
+          <table class="task-table">
+            <thead>
+              <tr>
+                <th class="checkbox-col">
+                  <input 
+                    type="checkbox" 
+                    (change)="toggleSelectAll($event)"
+                    [checked]="selectedTasks().length === tasks().length && tasks().length > 0"
+                  />
+                </th>
+                <th (click)="toggleSort('title')" class="sortable">
+                  Title
+                  @if (sortBy() === 'title') {
+                    <span>{{ sortAscending() ? '↑' : '↓' }}</span>
+                  }
+                </th>
+                <th (click)="toggleSort('status')" class="sortable">
+                  Status
+                  @if (sortBy() === 'status') {
+                    <span>{{ sortAscending() ? '↑' : '↓' }}</span>
+                  }
+                </th>
+                <th (click)="toggleSort('priority')" class="sortable">
+                  Priority
+                  @if (sortBy() === 'priority') {
+                    <span>{{ sortAscending() ? '↑' : '↓' }}</span>
+                  }
+                </th>
+                <th (click)="toggleSort('dueDate')" class="sortable">
+                  Due Date
+                  @if (sortBy() === 'dueDate') {
+                    <span>{{ sortAscending() ? '↑' : '↓' }}</span>
+                  }
+                </th>
+                <th (click)="toggleSort('assignedTo')" class="sortable">
+                  Assigned To
+                  @if (sortBy() === 'assignedTo') {
+                    <span>{{ sortAscending() ? '↑' : '↓' }}</span>
+                  }
+                </th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (task of tasks() | sortTasks: sortBy(): sortAscending(); track task.id) {
+                <tr 
+                  [class.selected]="isTaskSelected(task.id)"
+                  [class.overdue]="isOverdue(task)"
+                >
+                  <td class="checkbox-col">
+                    <input 
+                      type="checkbox" 
+                      [checked]="isTaskSelected(task.id)"
+                      (change)="toggleSelectTask(task.id, $event)"
+                    />
+                  </td>
+                  <td>
+                    <a [routerLink]="['/tasks', task.id]" class="task-title-link">
+                      {{ task.title }}
+                    </a>
+                    <div class="task-description-preview">
+                      {{ task.description | slice:0:60 }}{{ task.description.length > 60 ? '...' : '' }}
+                    </div>
+                  </td>
+                  <td>
+                    <select 
+                      [value]="task.status"
+                      (change)="onStatusChange($event, task.id)"
+                      class="status-select"
+                      [class]="getStatusClass(task.status)"
+                    >
+                      @for (option of statusOptions.slice(1); track option.value) {
+                        <option [value]="option.value">{{ option.label }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td>
+                    <!-- FIXED: appHighlight directive with proper priority binding -->
+                    <span 
+                      [appHighlight]="priorityColors[task.priority] || '#f0f0f0'"
+                      [priority]="task.priority" 
+                      class="priority-badge"
+                      [class]="getPriorityClass(task.priority)"
+                    >
+                      {{ task.priority | titlecase }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="due-date-info">
+                      <span [class.text-danger]="isOverdue(task)">
+                        {{ task.dueDate | date:'MMM d, y' }}
+                      </span>
+                      @if (isOverdue(task)) {
+                        <span class="overdue-badge">Overdue</span>
+                      }
+                    </div>
+                  </td>
+                  <td>{{ task.assignedTo }}</td>
+                  <td class="actions">
+                    <a [routerLink]="['/tasks', task.id]" class="btn btn-sm btn-info">
+                      View
+                    </a>
+                    @if (isAdmin()) {
+                      <a [routerLink]="['/tasks/edit', task.id]" class="btn btn-sm btn-warning">
+                        Edit
+                      </a>
+                      <button (click)="deleteTask(task.id)" class="btn btn-sm btn-danger">
+                        Delete
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <div class="empty-state-icon">📋</div>
+          <h3>No Tasks Found</h3>
+          <p>Create your first task to get started</p>
+          @if (isAdmin()) {
+            <a routerLink="/tasks/create" class="btn btn-primary">Create Task</a>
+          }
+        </div>
+      }
+    } @placeholder {
+      <div class="loading-placeholder">
+        <div class="spinner"></div>
+        <p>Loading tasks...</p>
+      </div>
+    } @error {
+      <div class="error-placeholder">
+        <p>⚠️ Error loading tasks</p>
+        <!-- FIXED: Use public method instead of private property -->
+        <button (click)="refreshTasks()" class="btn btn-primary">Retry</button>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,173 @@
+<div class="task-detail-container">
+  <!-- Back Navigation -->
+  <div class="back-nav">
+    <button (click)="goBack()" class="btn btn-secondary btn-sm">
+      ← Back to Tasks
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading task details...</p>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="error-state">
+      <span class="error-icon">⚠️</span>
+      <h3>Error Loading Task</h3>
+      <p>{{ errorMessage() }}</p>
+      <button (click)="loadTask(taskId()!)" class="btn btn-primary">Retry</button>
+    </div>
+  } @else if (task()) {
+    @defer {
+      <div class="task-detail-content">
+        <!-- Task Header -->
+        <div class="task-header">
+          <div class="task-title-section">
+            <h1>{{ task()?.title }}</h1>
+            <div class="task-badges">
+              <span class="status-badge" [style.background]="getStatusColor(task()?.status!)">
+                {{ task()?.status }}
+              </span>
+              <span class="priority-badge" [style.background]="getPriorityColor(task()?.priority!)">
+                {{ getPriorityIcon(task()?.priority!) }} {{ task()?.priority }}
+              </span>
+              @if (isOverdue()) {
+                <span class="overdue-badge">OVERDUE</span>
+              }
+            </div>
+          </div>
+          <div class="task-actions">
+            @if (isAdmin()) {
+              <a [routerLink]="['/tasks/edit', task()?.id]" class="btn btn-warning">
+                ✏️ Edit
+              </a>
+              <button (click)="deleteTask()" class="btn btn-danger">
+                🗑️ Delete
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Task Meta Info -->
+        <div class="task-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Assigned To</span>
+            <span class="meta-value">👤 {{ task()?.assignedTo }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Due Date</span>
+            <span class="meta-value" [class.overdue]="isOverdue()">
+              {{ task()?.dueDate | date:'EEEE, MMMM d, y' }}
+              <!-- FIXED: Using getDaysUntilDue() directly since it returns number -->
+              @if (isOverdue()) {
+                <!-- FIXED: Using abs pipe or Math exposed in component -->
+                <span class="days-overdue">(Overdue by {{ getDaysUntilDue() | abs }} days)</span>
+              } @else if (getDaysUntilDue() > 0) {
+                <span class="days-until">({{ getDaysUntilDue() }} days left)</span>
+              } @else if (task()?.status === 'completed') {
+                <span class="completed-label">✅ Completed</span>
+              }
+            </span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Created</span>
+            <span class="meta-value">{{ task()?.createdAt | date:'MMM d, y, h:mm a' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Last Updated</span>
+            <span class="meta-value">{{ task()?.updatedAt | date:'MMM d, y, h:mm a' }}</span>
+          </div>
+        </div>
+
+        <!-- Task Description -->
+        <div class="task-description-section">
+          <h3>Description</h3>
+          <div class="task-description">
+            @if (task()?.description) {
+              <p>{{ task()?.description }}</p>
+            } @else {
+              <p class="no-description">No description provided.</p>
+            }
+          </div>
+        </div>
+
+        <!-- Status & Priority Update -->
+        <div class="task-update-section">
+          <div class="update-group">
+            <label>Update Status</label>
+            <div class="status-options">
+              @for (statusOption of statusOptions; track statusOption.value) {
+                <button
+                  (click)="updateStatus(statusOption.value)"
+                  class="status-option"
+                  [class.active]="task()?.status === statusOption.value"
+                  [style.background]="task()?.status === statusOption.value ? getStatusColor(statusOption.value) : 'transparent'"
+                  [style.color]="task()?.status === statusOption.value ? 'white' : '#333'"
+                >
+                  {{ statusOption.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="update-group">
+            <label>Update Priority</label>
+            <div class="priority-options">
+              @for (priorityOption of priorityOptions; track priorityOption.value) {
+                <button
+                  (click)="updatePriority(priorityOption.value)"
+                  class="priority-option"
+                  [class.active]="task()?.priority === priorityOption.value"
+                  [style.background]="task()?.priority === priorityOption.value ? getPriorityColor(priorityOption.value) : 'transparent'"
+                  [style.color]="task()?.priority === priorityOption.value ? 'white' : '#333'"
+                >
+                  {{ getPriorityIcon(priorityOption.value) }} {{ priorityOption.label }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Task Timeline -->
+        <div class="task-timeline">
+          <h3>Activity Timeline</h3>
+          <div class="timeline-items">
+            <div class="timeline-item">
+              <div class="timeline-icon">📝</div>
+              <div class="timeline-content">
+                <span class="timeline-title">Task Created</span>
+                <span class="timeline-date">{{ task()?.createdAt | date:'MMM d, y, h:mm a' }}</span>
+              </div>
+            </div>
+            @if (task()?.updatedAt && task()?.updatedAt !== task()?.createdAt) {
+              <div class="timeline-item">
+                <div class="timeline-icon">🔄</div>
+                <div class="timeline-content">
+                  <span class="timeline-title">Last Updated</span>
+                  <span class="timeline-date">{{ task()?.updatedAt | date:'MMM d, y, h:mm a' }}</span>
+                </div>
+              </div>
+            }
+            @if (task()?.status === 'completed') {
+              <div class="timeline-item">
+                <div class="timeline-icon">✅</div>
+                <div class="timeline-content">
+                  <span class="timeline-title">Completed</span>
+                  <span class="timeline-date">{{ task()?.updatedAt | date:'MMM d, y, h:mm a' }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="not-found-state">
+      <span class="not-found-icon">🔍</span>
+      <h3>Task Not Found</h3>
+      <p>The task you're looking for doesn't exist or has been deleted.</p>
+      <button (click)="goBack()" class="btn btn-primary">Go Back</button>
+    </div>
+  }
+</div>

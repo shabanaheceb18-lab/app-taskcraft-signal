@@ -1,0 +1,118 @@
+.not-found-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 20px;
+}
+
+.not-found-content {
+  text-align: center;
+  background: white;
+  padding: 60px 40px;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  width: 100%;
+
+  .error-code {
+    font-size: 120px;
+    font-weight: 700;
+    color: #1976d2;
+    line-height: 1;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(25, 118, 210, 0.2);
+  }
+
+  h1 {
+    font-size: 32px;
+    color: #333;
+    margin-bottom: 12px;
+  }
+
+  p {
+    color: #666;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      &.btn-primary {
+        background: #1976d2;
+        color: white;
+
+        &:hover {
+          background: #1565c0;
+        }
+      }
+
+      &.btn-secondary {
+        background: #e0e0e0;
+        color: #333;
+
+        &:hover {
+          background: #d5d5d5;
+        }
+      }
+    }
+  }
+
+  .error-details {
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    
+    p {
+      font-size: 14px;
+      color: #999;
+      margin-bottom: 0;
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 600px) {
+  .not-found-content {
+    padding: 40px 20px;
+
+    .error-code {
+      font-size: 80px;
+    }
+
+    h1 {
+      font-size: 24px;
+    }
+
+    .actions {
+      flex-direction: column;
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  }
+}

@@ -1,0 +1,150 @@
+<div class="task-form-container">
+    <div class="form-header">
+        <h1>{{ isEditMode() ? 'Edit Task' : 'Create New Task' }}</h1>
+        <p>{{ isEditMode() ? 'Update task details' : 'Add a new task to the system' }}</p>
+    </div>
+
+    @if (isLoading()) {
+    <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading task details...</p>
+    </div>
+    } @else {
+    <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="task-form">
+        @if (errorMessage()) {
+        <div class="alert alert-danger">
+            <span class="alert-icon">⚠️</span>
+            <span>{{ errorMessage() }}</span>
+            <button type="button" (click)="errorMessage.set('')" class="alert-close">×</button>
+        </div>
+        }
+
+        <div class="form-grid">
+            <!-- Left Column -->
+            <div class="form-column">
+                <!-- Title -->
+                <div class="form-group">
+                    <label for="title">Task Title *</label>
+                    <input id="title" type="text" formControlName="title" placeholder="Enter task title"
+                        [class.is-invalid]="titleControl?.invalid && titleControl?.touched" />
+                    @if (titleControl?.invalid && titleControl?.touched) {
+                    <div class="error-message">
+                        @if (titleControl?.errors?.['required']) {
+                        <span>Title is required</span>
+                        }
+                        @if (titleControl?.errors?.['minlength']) {
+                        <span>Title must be at least 3 characters</span>
+                        }
+                        @if (titleControl?.errors?.['maxlength']) {
+                        <span>Title cannot exceed 100 characters</span>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label for="description">Description *</label>
+                    <textarea id="description" formControlName="description" placeholder="Enter task description"
+                        rows="5"
+                        [class.is-invalid]="descriptionControl?.invalid && descriptionControl?.touched"></textarea>
+                    @if (descriptionControl?.invalid && descriptionControl?.touched) {
+                    <div class="error-message">
+                        @if (descriptionControl?.errors?.['required']) {
+                        <span>Description is required</span>
+                        }
+                        @if (descriptionControl?.errors?.['minlength']) {
+                        <span>Description must be at least 10 characters</span>
+                        }
+                    </div>
+                    }
+                    <div class="char-counter">
+                        {{ (descriptionControl?.value?.length || 0) }}/500 characters
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="form-column">
+                <!-- Status -->
+                <div class="form-group">
+                    <label for="status">Status *</label>
+                    <select id="status" formControlName="status"
+                        [class.is-invalid]="statusControl?.invalid && statusControl?.touched">
+                        @for (option of statusOptions; track option.value) {
+                        <option [value]="option.value">{{ option.label }}</option>
+                        }
+                    </select>
+                    @if (statusControl?.invalid && statusControl?.touched) {
+                    <div class="error-message">
+                        <span>Status is required</span>
+                    </div>
+                    }
+                </div>
+
+                <!-- Priority -->
+                <div class="form-group">
+                    <label for="priority">Priority *</label>
+                    <select id="priority" formControlName="priority"
+                        [class.is-invalid]="priorityControl?.invalid && priorityControl?.touched">
+                        @for (option of priorityOptions; track option.value) {
+                        <option [value]="option.value">{{ option.label }}</option>
+                        }
+                    </select>
+                    @if (priorityControl?.invalid && priorityControl?.touched) {
+                    <div class="error-message">
+                        <span>Priority is required</span>
+                    </div>
+                    }
+                </div>
+
+                <!-- Due Date -->
+                <div class="form-group">
+                    <label for="dueDate">Due Date *</label>
+                    <input id="dueDate" type="date" formControlName="dueDate" [min]="minDate"
+                        [class.is-invalid]="dueDateControl?.invalid && dueDateControl?.touched" />
+                    @if (dueDateControl?.invalid && dueDateControl?.touched) {
+                    <div class="error-message">
+                        @if (dueDateControl?.errors?.['required']) {
+                        <span>Due date is required</span>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <!-- Assigned To -->
+                <div class="form-group">
+                    <label for="assignedTo">Assigned To *</label>
+                    <select id="assignedTo" formControlName="assignedTo"
+                        [class.is-invalid]="assignedToControl?.invalid && assignedToControl?.touched">
+                        <option value="">Select assignee</option>
+                        @for (assignee of assigneeOptions; track assignee) {
+                        <option [value]="assignee">{{ assignee }}</option>
+                        }
+                    </select>
+                    @if (assignedToControl?.invalid && assignedToControl?.touched) {
+                    <div class="error-message">
+                        @if (assignedToControl?.errors?.['required']) {
+                        <span>Please select an assignee</span>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="button" (click)="cancel()" class="btn btn-secondary">
+                Cancel
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="!isFormValid">
+                @if (isSubmitting()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                {{ isEditMode() ? 'Update Task' : 'Create Task' }}
+            </button>
+        </div>
+    </form>
+    }
+</div>

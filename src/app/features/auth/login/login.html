@@ -1,0 +1,95 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>Task Management</h1>
+      <p>Sign in to your account</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input 
+          id="email"
+          type="email" 
+          formControlName="email"
+          placeholder="Enter your email"
+          [class.is-invalid]="emailControl?.invalid && emailControl?.touched"
+        >
+        @if (emailControl?.invalid && emailControl?.touched) {
+          <div class="error-message">
+            @if (emailControl?.errors?.['required']) {
+              <span>Email is required</span>
+            }
+            @if (emailControl?.errors?.['email']) {
+              <span>Please enter a valid email</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-input-wrapper">
+          <input 
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Enter your password"
+            [class.is-invalid]="passwordControl?.invalid && passwordControl?.touched"
+          >
+          <button 
+            type="button" 
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+          >
+            {{ showPassword() ? '👁️' : '👁️‍🗨️' }}
+          </button>
+        </div>
+        @if (passwordControl?.invalid && passwordControl?.touched) {
+          <div class="error-message">
+            @if (passwordControl?.errors?.['required']) {
+              <span>Password is required</span>
+            }
+            @if (passwordControl?.errors?.['minlength']) {
+              <span>Password must be at least 6 characters</span>
+            }
+          </div>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-message alert alert-danger">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <button 
+        type="submit" 
+        class="btn btn-primary btn-block"
+        [disabled]="isLoading() || loginForm.invalid"
+      >
+        @if (isLoading()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+        }
+        Sign In
+      </button>
+
+      <div class="login-footer">
+        <p>Demo Credentials:</p>
+        <div class="demo-credentials">
+          <div class="demo-item">
+            <span class="badge badge-admin">Admin</span>
+            <span>admin@taskcraft.com / Admin@123</span>
+          </div>
+          <div class="demo-item">
+            <span class="badge badge-user">User</span>
+            <span>user@taskcraft.com / User@123</span>
+          </div>
+        </div>
+        <p class="mt-3">
+          Don't have an account? <a routerLink="/register">Sign up</a>
+        </p>
+      </div>
+    </form>
+  </div>
+</div>
